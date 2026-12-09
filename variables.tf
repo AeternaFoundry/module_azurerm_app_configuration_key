@@ -13,6 +13,11 @@ Optional:
     - type
     - value
     - vault_key_reference
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -26,6 +31,37 @@ EOT
     type                   = optional(string)
     value                  = optional(string)
     vault_key_reference    = optional(string)
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.app_configuration_keys : (
+        length(trimspace(v.key)) > 0
+      )
+    ])
+    error_message = "must not be empty or only whitespace"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_configuration_keys : (
+        v.type == null || (contains(["vault", "kv"], v.type))
+      )
+    ])
+    error_message = "must be one of: vault, kv"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_configuration_keys : (
+        v.tags == null || (length(v.tags) <= 50)
+      )
+    ])
+    error_message = "[from tags.Validate: invalid when len(value) > 50]"
+  }
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 

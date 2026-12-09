@@ -11,5 +11,15 @@ resource "azurerm_app_configuration_key" "app_configuration_keys" {
   type                   = each.value.type
   value                  = each.value.value
   vault_key_reference    = each.value.vault_key_reference
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
