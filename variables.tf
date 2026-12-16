@@ -41,6 +41,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.app_configuration_keys : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.configuration_store_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_configuration_keys : (
         length(trimspace(v.key)) > 0
       )
     ])
@@ -52,7 +60,7 @@ EOT
         v.type == null || (contains(["vault", "kv"], v.type))
       )
     ])
-    error_message = "must be one of: vault, kv"
+    error_message = "must be one of: \"vault\", \"kv\""
   }
   validation {
     condition = alltrue([
@@ -62,6 +70,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
